@@ -7,16 +7,24 @@ struct pomodorotimerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var preferences: TimerPreferences
     @StateObject private var timerModel: DialTimerModel
+    @StateObject private var floatingCoordinator: FloatingTimerCoordinator
 
     init() {
         let preferences = TimerPreferences()
+        let timerModel = DialTimerModel(preferences: preferences)
         _preferences = StateObject(wrappedValue: preferences)
-        _timerModel = StateObject(wrappedValue: DialTimerModel(preferences: preferences))
+        _timerModel = StateObject(wrappedValue: timerModel)
+        _floatingCoordinator = StateObject(
+            wrappedValue: FloatingTimerCoordinator(model: timerModel, preferences: preferences)
+        )
     }
 
     var body: some Scene {
         MenuBarExtra {
             TimerPopoverView(model: timerModel, preferences: preferences)
+                .onAppear {
+                    floatingCoordinator.sync()
+                }
         } label: {
             Text(timerModel.menuBarTitle)
                 .monospacedDigit()

@@ -35,6 +35,10 @@ final class DialTimerModel: ObservableObject {
         state == .running || state == .paused
     }
 
+    var canStop: Bool {
+        state == .running || state == .paused
+    }
+
     var canStart: Bool {
         selectedMinutes > 0 || remainingSeconds > 0
     }
@@ -56,8 +60,10 @@ final class DialTimerModel: ObservableObject {
         switch state {
         case .running, .paused:
             return Double(remainingSeconds) / 60.0
-        case .stopped, .completed:
+        case .stopped:
             return Double(selectedMinutes)
+        case .completed:
+            return Double(remainingSeconds) / 60.0
         }
     }
 
@@ -102,6 +108,14 @@ final class DialTimerModel: ObservableObject {
         stopTicker()
     }
 
+    func stop() {
+        guard canStop else { return }
+        stopTicker()
+        endDate = nil
+        remainingSeconds = selectedMinutes * 60
+        state = .stopped
+    }
+
     func reset() {
         stopTicker()
         endDate = nil
@@ -143,11 +157,12 @@ final class DialTimerModel: ObservableObject {
 
     private func complete() {
         let completedMinutes = selectedMinutes
+        let resetMinutes = preferences.completionResetMinutes
         stopTicker()
         endDate = nil
-        selectedMinutes = 0
-        remainingSeconds = 0
-        state = .completed
+        selectedMinutes = resetMinutes
+        remainingSeconds = resetMinutes * 60
+        state = .stopped
         notifyCompletion(completedMinutes: completedMinutes)
     }
 

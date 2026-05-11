@@ -17,9 +17,11 @@ macOS menu bar dial timer inspired by a simple physical kitchen timer.
 - `pomodorotimer/ScrollWheelTrackingView.swift`
   - AppKit bridge for scroll wheel events so the dial can change in 1-minute steps.
 - `pomodorotimer/TimerPreferences.swift`
-  - Persisted settings for completion sound and pastel accent color.
+  - Persisted settings for completion sound, pastel accent color, floating window, and completion reset minutes.
 - `pomodorotimer/SettingsView.swift`
   - Settings window UI for sound and color choices.
+- `pomodorotimer/FloatingTimerWindow.swift`
+  - Always-on-top floating timer panel and the coordinator that syncs it with settings.
 - `pomodorotimer/Info.plist`
   - macOS bundle settings. `LSUIElement` keeps the app as a menu bar utility.
 
@@ -28,3 +30,13 @@ macOS menu bar dial timer inspired by a simple physical kitchen timer.
 Open `pomodorotimer.xcodeproj` in Xcode and run the `pomodorotimer` scheme.
 
 The deployment target is macOS 14.0 so settings can use SwiftUI `SettingsLink` as the single entry point.
+
+## Build DMG
+
+Run:
+
+```sh
+./scripts/build_dmg.sh
+```
+
+The script builds a Release app and creates `dist/pomodorotimer.dmg`.

@@ -10,7 +10,7 @@ struct TimerPopoverView: View {
             DialTimerView(model: model, preferences: preferences)
                 .frame(width: 260, height: 260)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button(model.isRunning ? "Pause" : "Start") {
                     model.toggleStartPause()
                 }
@@ -18,10 +18,12 @@ struct TimerPopoverView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(!model.canStart)
 
-                Button("Reset") {
-                    model.reset()
+                Button("Stop") {
+                    model.stop()
                 }
                 .buttonStyle(.bordered)
+                .disabled(!model.canStop)
+
             }
 
             HStack(spacing: 18) {

@@ -6,6 +6,8 @@ final class TimerPreferences: ObservableObject {
     private enum Keys {
         static let completionSound = "completionSound"
         static let accentColor = "accentColor"
+        static let alwaysFloating = "alwaysFloating"
+        static let completionResetMinutes = "completionResetMinutes"
     }
 
     @Published var completionSound: CompletionSound {
@@ -17,6 +19,25 @@ final class TimerPreferences: ObservableObject {
     @Published var accentColor: TimerAccentColor {
         didSet {
             UserDefaults.standard.set(accentColor.rawValue, forKey: Keys.accentColor)
+        }
+    }
+
+    @Published var alwaysFloating: Bool {
+        didSet {
+            UserDefaults.standard.set(alwaysFloating, forKey: Keys.alwaysFloating)
+        }
+    }
+
+    @Published var completionResetMinutes: Int {
+        didSet {
+            let clampedMinutes = Self.clampMinutes(completionResetMinutes)
+
+            guard completionResetMinutes == clampedMinutes else {
+                completionResetMinutes = clampedMinutes
+                return
+            }
+
+            UserDefaults.standard.set(clampedMinutes, forKey: Keys.completionResetMinutes)
         }
     }
 
@@ -40,6 +61,13 @@ final class TimerPreferences: ObservableObject {
         } else {
             accentColor = .green
         }
+
+        alwaysFloating = defaults.bool(forKey: Keys.alwaysFloating)
+        completionResetMinutes = Self.clampMinutes(defaults.integer(forKey: Keys.completionResetMinutes))
+    }
+
+    private static func clampMinutes(_ minutes: Int) -> Int {
+        min(max(minutes, DialTimerModel.minimumMinutes), DialTimerModel.maximumMinutes)
     }
 }
 

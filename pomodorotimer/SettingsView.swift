@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,6 +9,50 @@ struct SettingsView: View {
             header
 
             VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    Label("항상 위에 표시", systemImage: "macwindow.on.rectangle")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.timerInk)
+
+                    Spacer()
+
+                    Toggle("", isOn: $preferences.alwaysFloating)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+
+                Divider()
+                    .overlay(Color.timerInk.opacity(0.16))
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("완료 후 돌아갈 시간", systemImage: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.timerInk)
+
+                    HStack(spacing: 8) {
+                        TextField("", value: completionResetMinutesBinding, format: .number)
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 58)
+
+                        Text("분")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color.timerInk.opacity(0.72))
+
+                        Stepper("", value: completionResetMinutesBinding, in: 0...60)
+                            .labelsHidden()
+
+                        Spacer()
+
+                        Text("0-60")
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color.timerInk.opacity(0.54))
+                    }
+                }
+
+                Divider()
+                    .overlay(Color.timerInk.opacity(0.16))
+
                 VStack(alignment: .leading, spacing: 8) {
                     Label("완료 소리", systemImage: "bell.fill")
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -64,6 +109,18 @@ struct SettingsView: View {
         .padding(22)
         .frame(width: 380)
         .background(Color.timerCream)
+        .background(SettingsWindowLevelConfigurator())
+    }
+
+    private var completionResetMinutesBinding: Binding<Int> {
+        Binding {
+            preferences.completionResetMinutes
+        } set: { newValue in
+            preferences.completionResetMinutes = min(
+                max(newValue, DialTimerModel.minimumMinutes),
+                DialTimerModel.maximumMinutes
+            )
+        }
     }
 
     private var header: some View {
@@ -115,5 +172,37 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .help(option.title)
+    }
+}
+
+private struct SettingsWindowLevelConfigurator: NSViewRepresentable {
+    func makeNSView(context: Context) -> ConfiguringView {
+        ConfiguringView()
+    }
+
+    func updateNSView(_ nsView: ConfiguringView, context: Context) {
+        nsView.configureWindow()
+    }
+
+    final class ConfiguringView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            configureWindow()
+        }
+
+        func configureWindow() {
+            DispatchQueue.main.async { [weak self] in
+                guard let window = self?.window else { return }
+
+                window.level = .screenSaver
+                window.collectionBehavior = [
+                    .canJoinAllSpaces,
+                    .fullScreenAuxiliary,
+                    .ignoresCycle,
+                    .stationary
+                ]
+                window.orderFrontRegardless()
+            }
+        }
     }
 }

@@ -112,7 +112,9 @@ final class DialTimerModel: ObservableObject {
         guard canStop else { return }
         stopTicker()
         endDate = nil
-        remainingSeconds = selectedMinutes * 60
+        let resetMinutes = preferences.completionResetMinutes
+        selectedMinutes = resetMinutes
+        remainingSeconds = resetMinutes * 60
         state = .stopped
     }
 

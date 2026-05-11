@@ -46,16 +46,15 @@ struct DialTimerView: View {
 
             }
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        model.setMinutes(minutes(for: value.location, center: center))
-                    }
-            )
             .overlay(
-                ScrollWheelTrackingView { delta in
-                    model.adjustMinutes(by: delta)
-                }
+                ScrollWheelTrackingView(
+                    onScroll: { delta in
+                        model.adjustMinutes(by: delta)
+                    },
+                    onDrag: { location in
+                        model.setMinutes(minutes(for: location, center: center))
+                    }
+                )
             )
         }
         .aspectRatio(1, contentMode: .fit)
